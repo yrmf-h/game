@@ -457,7 +457,7 @@ function gameLoop() {
     if (isGameStarted) {
         if (hitStop > 0) hitStop--;
         else if (p1.hp > 0 && p2.hp > 0) {
-            updateManualFighter(p1, p2, { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', guard: ' ' });
+            updateManualFighter(p1, p2, { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' });
             if (gameMode === '2p') updateManualFighter(p2, p1, { left: 'a', right: 'd', up: 'w', down: 's' });
             else if (gameMode === 'boss') updateBossAi();
             else updateDummy();
@@ -477,9 +477,9 @@ document.addEventListener('keydown', e => {
     if (!isGameStarted || e.repeat) return;
     if (k === 'Enter' && gameMode !== 'practice' && (p1.hp <= 0 || p2.hp <= 0)) return resetMatch(true);
     const map = gameMode === '2p'
-        ? { ',': [p1, 'punch'], '.': [p1, 'kick'], '/': [p1, 'dash'], '-': [p1, 'ult'],
+        ? { m: [p1, 'punch'], ',': [p1, 'kick'], '.': [p1, 'dash'], '/': [p1, 'ult'],
             e: [p2, 'punch'], r: [p2, 'kick'], t: [p2, 'dash'], y: [p2, 'ult'] }
-        : { q: [p1, 'punch'], w: [p1, 'kick'], e: [p1, 'dash'], r: [p1, 'ult'] };
+        : { q: [p1, 'punch'], w: [p1, 'kick'], e: [p1, 'dash'], ' ': [p1, 'ult'] };
     if (map[k]) {
         const f = map[k][0];
         triggerSkill(f, f === p1 ? p2 : p1, map[k][1]);
