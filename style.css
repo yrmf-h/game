@@ -1,0 +1,152 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #232946 0%, #090b12 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Segoe UI', Apple SD Gothic Neo, Malgun Gothic, sans-serif;
+    user-select: none;
+}
+
+#gameWrapper {
+    position: relative;
+}
+
+canvas {
+    display: block;
+    border: 3px solid #6366f1;
+    border-radius: 10px;
+    box-shadow: 0 0 35px rgba(99, 102, 241, 0.35), 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+
+#startOverlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(17, 24, 39, 0.88) 0%, rgba(7, 10, 20, 0.96) 100%);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #ffffff;
+    z-index: 10;
+    padding: 24px;
+    text-align: center;
+}
+
+#startOverlay h1 {
+    margin: 0 0 8px;
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 0 24px rgba(244, 114, 182, 0.75);
+}
+
+#startOverlay .subtitle {
+    margin: 0 0 24px;
+    font-size: 15px;
+    color: #cbd5e1;
+}
+
+.modeButtons {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.modeBtn {
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.modeBtn.practice {
+    background: linear-gradient(135deg, #0284c7, #14b8a6);
+    box-shadow: 0 0 20px rgba(20, 184, 166, 0.45);
+}
+
+.modeBtn.boss {
+    background: linear-gradient(135deg, #9333ea, #e11d48);
+    box-shadow: 0 0 22px rgba(225, 29, 72, 0.55);
+}
+
+.modeBtn.versus {
+    background: linear-gradient(135deg, #ea580c, #facc15);
+    color: #111827;
+    box-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
+}
+
+.modeBtn:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.08);
+}
+
+.controlsBox {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 880px;
+    width: 100%;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #e2e8f0;
+    text-align: left;
+}
+
+.controlsCard h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+}
+
+.p1Title {
+    color: #60a5fa;
+}
+
+.p2Title {
+    color: #fb7185;
+}
+
+#restartBtn {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 63%;
+    transform: translate(-50%, -50%);
+    padding: 15px 38px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    background: linear-gradient(135deg, #ff2a85, #ff7b00);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(255, 65, 108, 0.7), 0 10px 25px rgba(0, 0, 0, 0.5);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    z-index: 5;
+}
+
+#restartBtn:hover {
+    transform: translate(-50%, -52%);
+    box-shadow: 0 0 36px rgba(255, 123, 0, 0.9), 0 14px 30px rgba(0, 0, 0, 0.65);
+}
+
+#restartBtn:active {
+    transform: translate(-50%, -48%);
+}

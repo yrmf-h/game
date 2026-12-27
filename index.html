@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Fighting Game - Ult 40 DMG & Boss Ult Shield</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="gameWrapper">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="startOverlay">
+            <h1>HYPER CLASH ARENA</h1>
+            <p class="subtitle">궁극기 40 데미지 · 보스 궁극기 쉴드 방어 탑재</p>
+            <div class="modeButtons">
+                <button id="practiceModeBtn" class="modeBtn practice" type="button">연습 모드 (PRACTICE)</button>
+                <button id="bossModeBtn" class="modeBtn boss" type="button">보스전 (BOSS BATTLE)</button>
+                <button id="twoPModeBtn" class="modeBtn versus" type="button">2인용 대전 (1P vs 2P)</button>
+            </div>
+            <div class="controlsBox">
+                <div class="controlsCard">
+                    <h3 class="p1Title">파랑 · PLAYER 1 (연습 / 보스 / 2인용)</h3>
+                    <div>이동: <b>← →</b> | 점프: <b>↑</b> | 앉기: <b>↓</b> (연습·보스 가드: <b>Space</b>)</div>
+                    <div>연습·보스 공격: <b>Q</b>(펀치) · <b>W</b>(발차기/점프+내려찍기) · <b>E</b>(대시) · <b>R</b>(궁극기 40 DMG)</div>
+                    <div>2인용 공격: <b>,</b>(펀치) · <b>.</b>(발차기/점프+내려찍기) · <b>/</b>(대시) · <b>-</b>(궁극기 40 DMG)</div>
+                </div>
+                <div class="controlsCard">
+                    <h3 class="p2Title">빨강 · PLAYER 2 (2인용 · 쉴드 없음)</h3>
+                    <div>이동: <b>A / D</b> | 점프: <b>W</b> | 앉기: <b>S</b></div>
+                    <div>공격: <b>E</b>(펀치) · <b>R</b>(발차기/점프+내려찍기) · <b>T</b>(대시) · <b>Y</b>(궁극기 40 DMG)</div>
+                </div>
+            </div>
+        </div>
+
+        <button id="restartBtn" type="button">다시 싸우기 (Enter)</button>
+    </div>
+
+    <!-- 순서를 바꾸지 마세요 -->
+    <script src="겜.js"></script>
+    <script src="뎀.js"></script>
+    <script src="콤.js"></script>
+    <script src="움직임.js"></script>
+</body>
+</html>
