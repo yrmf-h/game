@@ -7,7 +7,7 @@ SKILLS.punch.cooldown = 11;
 SKILLS.kick.stand.damage = 13;
 SKILLS.kick.crouch.damage = 12;
 SKILLS.kick.airSlam.damage = 17;   // 점프 내려찍기
-SKILLS.kick.cooldown = 22;
+SKILLS.kick.cooldown = 32;   // 60이 1초
 // 대시
 SKILLS.dash.stand.damage = 12;
 SKILLS.dash.crouch.damage = 12;
