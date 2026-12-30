@@ -1,112 +1,80 @@
-// ===== 움직임.js: 날라차기(W->E) · 내려찍기(공중 W) · 다운 물리 전담 =====
-function recordKickForFlying(f) {
-    if (!f) return;
-    f.lastKickTime = frameCount;
-    f.flyingKickArmedTimer = 28;
+// ===== 콤.js: 콤보 판정 · Q+↑ 어퍼컷 · 적중 기록 전담 =====
+function isComboActive(f) {
+    return !!(
+        f &&
+        f.comboCount >= 1 &&
+        f.comboTimer > 0 &&
+        (frameCount - f.lastHitTime) <= COMBO_WINDOW_FRAMES
+    );
 }
 
-function tryFlyingKickCommand(f) {
-    if (!f || f.knockdownTimer > 0 || f.isBlocking) return false;
-    const armed = (f.flyingKickArmedTimer || 0) > 0 && (frameCount - (f.lastKickTime || -999)) <= 32;
-    if (!armed) return false;
-    if ((f.cooldowns.kick || 0) > 10 && (f.cooldowns.dash || 0) > 12) return false;
+function recordComboHit(att, type) {
+    if (!att) return;
+    att.lastHitSkill = type;
+    att.lastHitTime = frameCount;
+    att.comboCount += 1;
+    att.comboTimer = 140;
+}
 
-    f.flyingKickArmedTimer = 0;
-    f.cooldowns.kick = Math.min(f.cooldowns.kick || 0, 6);
-    f.cooldowns.dash = 24;
+function triggerUppercut(f) {
+    if (!f || f.knockdownTimer > 0 || f.isBlocking || f.isCrouching) return false;
+    if (f.activeAttack && f.activeAttack.spec && f.activeAttack.spec.motion === 'uppercut') return true;
+    if ((f.cooldowns.punch || 0) > 8) return false;
+
+    f.cooldowns.punch = 20;
+    f.cooldowns.kick = Math.max(f.cooldowns.kick || 0, 6);
     f.hasHitThisAttack = false;
     f.isAirSlamming = false;
-    f.isJumping = true;
-    f.velocityY = Math.min(f.velocityY, -6.5);
-    f.attackTimer = 20;
+    f.attackTimer = 18;
     f.activeAttack = {
-        skillType: 'kick',
-        spec: spec(21, 114, 18, 38, 34, 'rgba(251,191,36,0.98)', '#fbbf24', 'flying_kick'),
+        skillType: 'punch',
+        spec: spec(17, 70, -18, 56, 30, 'rgba(125,211,252,0.98)', '#38bdf8', 'uppercut'),
         wasCrouching: false,
-        dashSpeed: 11.5
+        dashSpeed: 3.5
     };
-    if (typeof spawnAfterimage === 'function') spawnAfterimage(f, '#fbbf24');
-    if (typeof setComboBanner === 'function') {
-        setComboBanner(f, `${f.slot === 'p2' ? 'P2 ' : ''}FLYING KICK!`, `${f.slot === 'p2' ? 'P2 ' : ''}날라차기 발동`, '#fbbf24', 'flying_kick');
-    }
-    return true;
-}
-
-function tryJumpKickMove(f, skill) {
-    if (!f || !f.isJumping) return null;
-    // 공중에서 W는 무조건 내려찍기(air_slam)
-    return {
-        isAirSlamming: true,
-        velocityY: 19.5,
-        attackTimer: 28,
-        activeAttack: {
-            skillType: 'kick',
-            spec: skill.airSlam,
-            wasCrouching: false,
-            dashSpeed: 0
-        }
-    };
-}
-
-
-function startBackLaunch(f, dir, knock) {
-    f.knockdownTimer = f.knockdownMax || 48;
-    f.launchDir = dir || 1;
-    f.launchVx = (dir || 1) * Math.max(6, Math.min(15, knock * 0.45));
-    f.launchVy = -11.5;
-    f.airLaunched = true;
-    f.landedOnce = false;
-    f.activeAttack = null;
-    f.attackTimer = 0;
-    f.isAirSlamming = false;
-}
-
-function updateBackLaunch(f) {
-    if (!f || f.knockdownTimer <= 0) return false;
-    f.knockdownTimer--;
-    if (f.airLaunched) {
-        f.launchVy += GRAVITY * 0.85;
-        f.x += f.launchVx;
-        f.y += f.launchVy;
-        if (typeof clampX === 'function') clampX(f);
-        if (f.y >= GROUND_Y - f.height) {
-            f.y = GROUND_Y - f.height;
-            f.launchVy = 0;
-            f.launchVx *= 0.45;
-            if (!f.landedOnce) {
-                f.landedOnce = true;
-                if (typeof spawnShockwave === 'function') {
-                    spawnShockwave(f.x + f.width / 2, GROUND_Y, '#fb7185', 90, 3);
-                }
-            }
-            if (f.knockdownTimer < 14) f.airLaunched = false;
-        }
+    if (!f.isJumping) {
+        f.isJumping = true;
+        f.velocityY = -8.4;
     } else {
-        f.x += f.launchVx * 0.25;
-        if (typeof clampX === 'function') clampX(f);
+        f.velocityY = Math.min(f.velocityY, -5.2);
     }
-    if (f.knockdownTimer <= 0) {
-        f.airLaunched = false;
-        f.landedOnce = false;
-        f.y = GROUND_Y - f.height;
-        f.height = f.normalHeight;
-        f.isCrouching = false;
+    const tag = f.slot === 'p2' ? 'P2 ' : '';
+    if (typeof spawnAfterimage === 'function') spawnAfterimage(f, '#38bdf8');
+    if (typeof setComboBanner === 'function') {
+        setComboBanner(f, `${tag}UPPERCUT!`, `${tag}어퍼컷 발동`, '#38bdf8', 'uppercut');
     }
     return true;
 }
 
-function drawBackLaunchFighter(f) {
-    const cx = f.x + f.width / 2;
-    const cy = f.y + f.height / 2;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate((f.launchDir || 1) * -1.25);
-    ctx.fillStyle = f.hitFlash > 0 ? '#ffffff' : f.color;
-    ctx.strokeStyle = '#090d1a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(-f.width * 0.5, -f.height * 0.28, f.width, f.height * 0.56, 12);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+function evaluateCombo(att, type, crouch, nowFrame) {
+    if (!att || att.comboCount <= 0) return null;
+    if (nowFrame - att.lastHitTime > COMBO_WINDOW_FRAMES) return null;
+
+    if (att.lastHitSkill === 'punch' && type === 'punch' && !crouch) {
+        return {
+            bonusDamage: 4,
+            bonusKnockback: 8,
+            label: 'UPPERCUT COMBO!',
+            sub: '연계 어퍼컷 추가 타격',
+            color: '#38bdf8',
+            motion: 'uppercut'
+        };
+    }
+    if (type === 'kick') {
+        return {
+            bonusDamage: 5,
+            bonusKnockback: 10,
+            label: crouch ? 'SWEEP K.O.!' : `CHAIN x${att.comboCount + 1}!`,
+            sub: crouch ? '앉아 다리걸기 타격' : '콤보 마무리 강화',
+            color: '#fbbf24',
+            motion: crouch ? 'low_kick' : null
+        };
+    }
+    return {
+        bonusDamage: 2,
+        bonusKnockback: 4,
+        label: `COMBO x${att.comboCount + 1}`,
+        sub: '연계 유지 중',
+        color: '#a5f3fc'
+    };
 }
