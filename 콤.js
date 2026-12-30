@@ -1,26 +1,80 @@
-// ===== 콤보 설정 (한 줄이 콤보 하나) =====
-// prev: 직전에 맞힌 기술, next: 이번 기술, crouch: true면 앉아서만
-const COMBOS = [
-    { prev: ['punch'], next: ['punch'], bonus: 4, push: 8,
-      name: '원투 펀치!', sub: '펀치 → 펀치', color: '#7dd3fc', motion: 'double_jab' },
-    { prev: ['punch'], next: ['kick'], bonus: 7, push: 14,
-      name: '스윕 킥 콤보!', sub: '펀치 → 발차기', color: '#fbbf24', motion: 'sweep_arc' },
-    { prev: ['kick'], next: ['kick'], crouch: true, bonus: 7, push: 14,
-      name: '스윕 킥 콤보!', sub: '앉아 발차기 연계', color: '#fbbf24', motion: 'sweep_arc' },
-    { prev: ['dash'], next: ['punch', 'kick'], bonus: 9, push: 16,
-      name: '대시 연타 피니시!', sub: '대시 → 연속타', color: '#34d399', motion: 'dash_cross' },
-    { prev: ['punch', 'kick', 'dash'], next: ['ult'], bonus: 12, push: 20,
-      name: '궁극기 연계 피니시!', sub: '콤보 → 궁극기', color: '#fb7185', motion: 'ult_burst' }
-];
+// ===== 콤.js: 콤보 판정 · Q+↑ 어퍼컷 · 적중 기록 전담 =====
+function isComboActive(f) {
+    return !!(
+        f &&
+        f.comboCount >= 1 &&
+        f.comboTimer > 0 &&
+        (frameCount - f.lastHitTime) <= COMBO_WINDOW_FRAMES
+    );
+}
 
-evaluateCombo = function (attacker, skillType, wasCrouching, nowFrame) {
-    const inTime = nowFrame - attacker.lastHitTime <= COMBO_WINDOW_FRAMES;
-    const prev = inTime ? attacker.lastHitSkill : null;
-    const c = COMBOS.find(c => c.prev.includes(prev) && c.next.includes(skillType)
-                               && (!c.crouch || wasCrouching));
-    attacker.lastHitSkill = skillType;
-    attacker.lastHitTime = nowFrame;
-    if (!c) return { bonusDamage: 0, bonusKnockback: 0, label: null, sub: '', color: '#ffd166', comboMotion: null };
-    return { bonusDamage: c.bonus, bonusKnockback: c.push, label: c.name,
-             sub: `${c.sub} (+${c.bonus} DMG)`, color: c.color, comboMotion: c.motion };
-};
+function recordComboHit(att, type) {
+    if (!att) return;
+    att.lastHitSkill = type;
+    att.lastHitTime = frameCount;
+    att.comboCount += 1;
+    att.comboTimer = 140;
+}
+
+function triggerUppercut(f) {
+    if (!f || f.knockdownTimer > 0 || f.isBlocking || f.isCrouching) return false;
+    if (f.activeAttack && f.activeAttack.spec && f.activeAttack.spec.motion === 'uppercut') return true;
+    if ((f.cooldowns.punch || 0) > 8) return false;
+
+    f.cooldowns.punch = 20;
+    f.cooldowns.kick = Math.max(f.cooldowns.kick || 0, 6);
+    f.hasHitThisAttack = false;
+    f.isAirSlamming = false;
+    f.attackTimer = 18;
+    f.activeAttack = {
+        skillType: 'punch',
+        spec: spec(17, 70, -18, 56, 30, 'rgba(125,211,252,0.98)', '#38bdf8', 'uppercut'),
+        wasCrouching: false,
+        dashSpeed: 3.5
+    };
+    if (!f.isJumping) {
+        f.isJumping = true;
+        f.velocityY = -8.4;
+    } else {
+        f.velocityY = Math.min(f.velocityY, -5.2);
+    }
+    const tag = f.slot === 'p2' ? 'P2 ' : '';
+    if (typeof spawnAfterimage === 'function') spawnAfterimage(f, '#38bdf8');
+    if (typeof setComboBanner === 'function') {
+        setComboBanner(f, `${tag}UPPERCUT!`, `${tag}어퍼컷 발동`, '#38bdf8', 'uppercut');
+    }
+    return true;
+}
+
+function evaluateCombo(att, type, crouch, nowFrame) {
+    if (!att || att.comboCount <= 0) return null;
+    if (nowFrame - att.lastHitTime > COMBO_WINDOW_FRAMES) return null;
+
+    if (att.lastHitSkill === 'punch' && type === 'punch' && !crouch) {
+        return {
+            bonusDamage: 4,
+            bonusKnockback: 8,
+            label: 'UPPERCUT COMBO!',
+            sub: '연계 어퍼컷 추가 타격',
+            color: '#38bdf8',
+            motion: 'uppercut'
+        };
+    }
+    if (type === 'kick') {
+        return {
+            bonusDamage: 5,
+            bonusKnockback: 10,
+            label: crouch ? 'SWEEP K.O.!' : `CHAIN x${att.comboCount + 1}!`,
+            sub: crouch ? '앉아 다리걸기 타격' : '콤보 마무리 강화',
+            color: '#fbbf24',
+            motion: crouch ? 'low_kick' : null
+        };
+    }
+    return {
+        bonusDamage: 2,
+        bonusKnockback: 4,
+        label: `COMBO x${att.comboCount + 1}`,
+        sub: '연계 유지 중',
+        color: '#a5f3fc'
+    };
+}
