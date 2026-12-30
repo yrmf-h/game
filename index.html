@@ -3,45 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2D Fighting Game - Ult 40 DMG & Boss Ult Shield</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>SQUARE FIGHTER</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="gameWrapper">
-        <canvas id="gameCanvas"></canvas>
-
         <div id="startOverlay">
-            <h1>HYPER CLASH ARENA</h1>
-            <p class="subtitle">궁극기 40 데미지 · 보스 궁극기 쉴드 방어 탑재</p>
+            <h1>SQUARE FIGHTER</h1>
+            <p class="subtitle"></p>
             <div class="modeButtons">
-                <button id="practiceModeBtn" class="modeBtn practice" type="button">연습 모드 (PRACTICE)</button>
-                <button id="bossModeBtn" class="modeBtn boss" type="button">보스전 (BOSS BATTLE)</button>
-                <button id="twoPModeBtn" class="modeBtn versus" type="button">2인용 대전 (1P vs 2P)</button>
+                <button id="practiceModeBtn" class="modeBtn practice" type="button" data-tooltip="샌드백 상대로 콤보와 내려찍기 탈출을 연습합니다.">보스전 연습 모드</button>
+                <button id="bossModeBtn" class="modeBtn boss" type="button" data-tooltip="검 보스와 1:1 승부. 게이지가 차면 9타 파훼 기믹이 발동합니다.">보스 모드</button>
+                <button id="twoPModeBtn" class="modeBtn versus" type="button" data-tooltip="로컬 2인 대전 모드입니다.">1대1 모드</button>
             </div>
             <div class="controlsBox">
                 <div class="controlsCard">
-                    <h3 class="p1Title">파랑 · PLAYER 1 (연습 / 보스 / 2인용)</h3>
-                    <div>이동: <b>← →</b> | 점프: <b>↑</b> | 앉기: <b>↓</b> (연습·보스 가드: <b>Space</b>)</div>
-                    <div>연습·보스 공격: <b>Q</b>(펀치) · <b>W</b>(발차기/점프+내려찍기) · <b>E</b>(대시) · <b>R</b>(궁극기 40 DMG)</div>
-                    <div>2인용 공격: <b>,</b>(펀치) · <b>.</b>(발차기/점프+내려찍기) · <b>/</b>(대시) · <b>-</b>(궁극기 40 DMG)</div>
+                    <h3 class="p1Title">1인 조작</h3>
+                    <div>이동:<b>←</b> <b>→</b>  점프: <b>↑</b>  앉기: <b>↓</b></div>
+                    <div>펀치: <b>Q</b> 킥: <b>W</b> 대시: <b>E</b> 궁극기: <b>Space</b></div>
+                    <div>어퍼컷: <b>Q+↑</b> 날라차기:  <b>W→E</b> 다리걸기:  <b>↓+W</b> 내려찍기: <b>↑+w</b> </div>
                 </div>
                 <div class="controlsCard">
-                    <h3 class="p2Title">빨강 · PLAYER 2 (2인용 · 쉴드 없음)</h3>
-                    <div>이동: <b>A / D</b> | 점프: <b>W</b> | 앉기: <b>S</b></div>
-                    <div>공격: <b>E</b>(펀치) · <b>R</b>(발차기/점프+내려찍기) · <b>T</b>(대시) · <b>Y</b>(궁극기 40 DMG)</div>
+                    <h3 class="p2Title">1대1 조작</h3>
+                    <div>이동:<b>A(←)</b> <b>D(→)</b> 점프: <b>W(↑)</b>  앉기: <b>S(↓)</b></div>
+                    <div>펀치: <b>E(M)</b> 킥: <b>R(,)</b> 대시 <b>T(.)</b> 궁극기: <b>Y(/)</b></div>
+                    <div>어퍼컷: <b>E+W(M+↑)</b> 날라차기: <b>E+R(,+.)</b><div></div> 다리걸기: <b>S+R(↓+,)</b> 내려찍기: <b>W+R(↑+,)</b></div>
                 </div>
             </div>
         </div>
 
-        <button id="restartBtn" type="button">다시 싸우기 (Enter)</button>
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="endActions">
+            <button id="restartBtn" class="actionBtn" type="button" data-tooltip="현재 모드와 점수를 유지한 채 라운드를 다시 시작합니다. (단축키: Enter)">
+                다시하기
+            </button>
+            <button id="homeBtn" class="actionBtn secondary" type="button" data-tooltip="모드 선택 화면으로 돌아가고 승패 기록을 초기화합니다.">
+                시작화면으로
+            </button>
+        </div>
+        <div id="bossGimmickModal" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(2,6,23,0.82);align-items:center;justify-content:center;padding:20px;">
+            <div style="width:min(540px,94vw);background:#0f172a;border:2px solid #e879f9;border-radius:16px;padding:24px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+                <h2 style="margin:0 0 6px;font-size:24px;color:#f0abfc;">BOSS GIMMICK GUIDE</h2>
+                <p style="margin:0 0 16px;font-size:13px;color:#cbd5e1;">보스 모드(HP 400) 입장 전 핵심 패턴을 확인하세요.</p>
+                <div style="display:grid;gap:10px;font-size:13.5px;line-height:1.5;margin-bottom:20px;">
+                    <div style="background:rgba(30,41,59,0.75);border-left:4px solid #38bdf8;padding:10px 12px;border-radius:8px;">
+                        <b>검기</b> - <b>대시(E)</b>로 상쇄 가능
+                    </div>
+                    <div style="background:rgba(30,41,59,0.75);border-left:4px solid #fb7185;padding:10px 12px;border-radius:8px;">
+                        <b>들고 던지기</b> - <b>내려찍기(↑+W)</b>로 탈출 가능.
+                    </div>
+                    <div style="background:rgba(30,41,59,0.75);border-left:4px solid #f43f5e;padding:10px 12px;border-radius:8px;">
+                        <b>궁극기</b> —보스가 맞을때 궁극기가 찬다,  차징중<b>9번</b>때리면 끊을수 있음
+                    </div>
+                    <div style="background:rgba(30,41,59,0.75);border-left:4px solid #c084fc;padding:10px 12px;border-radius:8px;">
+                        <b>보스에게 <b>궁극기(Space)</b>를 맞추면 스턴</b>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                    <button id="bossGimmickCancelBtn" type="button" style="padding:10px 16px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#e2e8f0;font-weight:bold;cursor:pointer;">취소</button>
+                    <button id="bossGimmickEnterBtn" type="button" style="padding:10px 20px;border-radius:10px;border:1px solid #f0abfc;background:#9333ea;color:#fff;font-weight:bold;cursor:pointer;">보스전 입장</button>
+                </div>
+            </div>
+        </div>
+        <div id="uiTooltip" role="tooltip" aria-hidden="true"></div>
     </div>
 
-    <!-- 순서를 바꾸지 마세요 -->
-    <script src="겜.js"></script>
-    <script src="뎀.js"></script>
-    <script src="콤.js"></script>
     <script src="움직임.js"></script>
+    <script src="콤.js"></script>
+    <script src="겜.js"></script>
     <script src="보스.js"></script>
-    <script src="효과.js"></script>
+    <script src="기록.js"></script>
 </body>
 </html>
